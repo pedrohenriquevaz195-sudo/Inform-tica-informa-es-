@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Introdução à Informática</title>
+    <style>
+        :root {
+            --cor-fundo: #f4f4f4;
+            --cor-texto: #333;
+            --cor-primaria: #007bff;
+            --cor-primaria-hover: #0056b3;
+            --cor-caixa: #fff;
+            --cor-borda: #ddd;
+        }
+
+        body.dark-mode {
+            --cor-fundo: #222;
+            --cor-texto: #f4f4f4;
+            --cor-primaria: #4c8af8;
+            --cor-primaria-hover: #2e64b8;
+            --cor-caixa: #333;
+            --cor-borda: #555;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background-color: var(--cor-fundo);
+            color: var(--cor-texto);
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 20px auto;
+            background: var(--cor-caixa);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--cor-primaria-hover);
+            margin-bottom: 20px;
+            font-size: 2.5em;
+        }
+
+        .info-section {
+            margin-top: 40px;
+            text-align: left;
+            display: none; /* Inicia oculto */
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-in-out, transform 0.6s ease-in-out;
+        }
+
+        .info-section.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .info-section h2 {
+            border-bottom: 2px solid var(--cor-primaria);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            color: var(--cor-primaria);
+        }
+
+        .button-group, .quiz-box {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .button-group button, #quiz-submit, #limpar-canvas, #esconder-tudo {
+            background-color: var(--cor-primaria);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            margin: 5px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        .button-group button:hover, #quiz-submit:hover, #limpar-canvas:hover, #esconder-tudo:hover {
+            background-color: var(--cor-primaria-hover);
+            transform: translateY(-2px);
+        }
+        
+        #quiz-form {
+            text-align: left;
+        }
+
+        .quiz-box {
+            background-color: var(--cor-caixa);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+
+        .quiz-box h3 {
+            margin-top: 0;
+            color: var(--cor-texto);
+        }
+
+        .quiz-box ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .quiz-box li {
+            margin-bottom: 10px;
+        }
+
+        .quiz-box label {
+            display: block;
+            background: var(--cor-fundo);
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            border: 1px solid var(--cor-borda);
+            transition: background 0.3s ease;
+        }
+
+        .quiz-box label:hover {
+            background: #e9ecef;
+        }
+        
+        .quiz-box input[type="radio"] {
+            margin-right: 10px;
+        }
+
+        #quiz-result {
+            margin-top: 20px;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        #best-score {
+            margin-top: 10px;
+            font-style: italic;
+        }
+
+        .dark-mode-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            background-color: var(--cor-caixa);
+            border: 1px solid var(--cor-borda);
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            transition: background-color 0.3s ease;
+        }
+
+        .dark-mode-toggle:hover {
+            background-color: #eee;
+        }
+
+        body.dark-mode .dark-mode-toggle {
+            background-color: #444;
+            color: #fff;
+        }
+
+        body.dark-mode .dark-mode-toggle:hover {
+            background-color: #555;
+        }
+
+        #draw-area {
+            text-align: center;
+        }
+
+        #drawing-canvas {
+            border: 2px solid var(--cor-primaria);
+            border-radius: 8px;
+            cursor: crosshair;
+            background-color: #fff;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            margin-bottom: 10px;
+            touch-action: none; /* Impede o scroll da página ao desenhar */
+        }
+        
+        body.dark-mode #drawing-canvas {
+            background-color: #444;
+            border-color: #4c8af8;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="dark-mode-toggle" onclick="toggleDarkMode()">☀️</div>
+
+<div class="container">
+    <h1>Introdução à Informática</h1>
+
+    <div class="button-group">
+        <button onclick="mostrarSecao('historia')">História</button>
+        <button onclick="mostrarSecao('areas')">Áreas</button>
+        <button onclick="mostrarSecao('quiz')">Quiz</button>
+        <button onclick="mostrarSecao('draw-area')">Desenhar</button>
+        <button onclick="esconderTudo()" id="esconder-tudo">Esconder Textos</button>
+    </div>
+    
+    <div id="historia" class="info-section">
+        <h2>História da Informática</h2>
+        <p>A informática, do francês "informatique", é a ciência que estuda o tratamento automático da informação através de computadores. Sua história começa com as primeiras máquinas de cálculo no século XIX, mas ganhou impulso com a invenção do transistor e, mais tarde, do circuito integrado, que permitiram a criação de computadores menores e mais potentes. A popularização dos computadores pessoais na década de 1980 e a chegada da internet nos anos 90 transformaram a informática na força global que é hoje.</p>
+    </div>
+
+    <div id="areas" class="info-section">
+        <h2>Áreas da Informática</h2>
+        <p>A informática é um campo vasto com diversas especialidades. Algumas das principais áreas são:</p>
+        <ul>
+            <li>Desenvolvimento de Software: Criação de programas, aplicativos e sistemas. Inclui programação web, mobile e desktop.</li>
+            <li>Infraestrutura e Redes: Gerenciamento de servidores, sistemas de rede e segurança da informação para garantir que os computadores se comuniquem de forma eficiente e segura.</li>
+            <li>Análise de Dados: Coleta, processamento e interpretação de grandes volumes de dados para extrair informações valiosas e auxiliar na tomada de decisões.</li>
+            <li>Inteligência Artificial (IA): Criação de sistemas que podem aprender, raciocinar e tomar decisões, como assistentes virtuais e carros autônomos.</li>
+        </ul>
+    </div>
+    
+    <div id="quiz" class="info-section">
+        <h2>Quiz sobre Informática</h2>
+        <div id="quiz-form"></div>
+        <button id="quiz-submit" onclick="checarRespostas()">Ver Resultado</button>
+        <p id="quiz-result"></p>
+        <p id="best-score"></p>
+    </div>
+
+    <div id="draw-area" class="info-section">
+        <h2>Área de Desenho</h2>
+        <canvas id="drawing-canvas" width="800" height="400"></canvas>
+        <button id="limpar-canvas" onclick="limparCanvas()">Limpar</button>
+    </div>
+
+</div>
+
+<script>
+    const questions = [
+        {
+            question: "1. Qual invenção foi fundamental para o surgimento dos computadores modernos?",
+            options: ["O telefone", "O circuito integrado", "O motor a vapor"],
+            answer: "O circuito integrado"
+        },
+        {
+            question: "2. Qual das seguintes áreas lida com a criação de aplicativos e programas?",
+            options: ["Análise de Dados", "Infraestrutura e Redes", "Desenvolvimento de Software"],
+            answer: "Desenvolvimento de Software"
+        },
+        {
+            question: "3. O que significa a sigla HTML?",
+            options: ["Hyper Text Markup Language", "High Tech Modern Language", "Hyperlink and Text Management"],
+            answer: "Hyper Text Markup Language"
+        },
+        {
+            question: "4. Qual é a principal função de um sistema operacional?",
+            options: ["Gerenciar hardware e software", "Criar documentos de texto", "Navegar na internet"],
+            answer: "Gerenciar hardware e software"
+        },
+        {
+            question: "5. O que é um firewall?",
+            options: ["Um tipo de vírus", "Um software de segurança para proteger redes", "Um componente físico do computador"],
+            answer: "Um software de segurança para proteger redes"
+        },
+        {
+            question: "6. Qual linguagem de programação é frequentemente usada para estilizar páginas web?",
+            options: ["Python", "JavaScript", "CSS"],
+            answer: "CSS"
+        },
+        {
+            question: "7. O que é um banco de dados?",
+            options: ["Um tipo de memória RAM", "Um repositório organizado de dados", "Um programa para desenhar"],
+            answer: "Um repositório organizado de dados"
+        },
+        {
+            question: "8. Qual das opções é um tipo de inteligência artificial?",
+            options: ["E-mail", "Aprendizado de Máquina (Machine Learning)", "Sistema de aquecimento"],
+            answer: "Aprendizado de Máquina (Machine Learning)"
+        },
+        {
+            question: "9. O que é a nuvem (cloud computing)?",
+            options: ["Um tipo de armazenamento físico", "Serviços de computação na internet", "Um software de edição de fotos"],
+            answer: "Serviços de computação na internet"
+        },
+        {
+            question: "10. Qual é a função da CPU?",
+            options: ["Armazenar fotos", "Processar e executar instruções", "Reproduzir áudio"],
+            answer: "Processar e executar instruções"
+        }
+    ];
+
+    function renderQuiz() {
+        const quizForm = document.getElementById('quiz-form');
+        quizForm.innerHTML = '';
+        questions.forEach((q, index) => {
+            const quizBox = document.createElement('div');
+            quizBox.className = 'quiz-box';
+            quizBox.innerHTML = `
+                <h3>${q.question}</h3>
+                <form id="form-q${index}">
+                    <ul>
+                        ${q.options.map((option, i) => `
+                            <li>
+                                <label>
+                                    <input type="radio" name="pergunta${index}" value="${option}"> ${option}
+                                </label>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </form>
+            `;
+            quizForm.appendChild(quizBox);
+        });
+        document.getElementById('best-score').textContent = `Seu melhor resultado: ${localStorage.getItem('bestScore') || 0} de ${questions.length}`;
+    }
+
+    function checarRespostas() {
+        let pontuacao = 0;
+        questions.forEach((q, index) => {
+            const respostaSelecionada = document.querySelector(`input[name="pergunta${index}"]:checked`);
+            if (respostaSelecionada && respostaSelecionada.value === q.answer) {
+                pontuacao++;
+            }
+        });
+
+        const resultadoElemento = document.getElementById('quiz-result');
+        resultadoElemento.textContent = `Você acertou ${pontuacao} de ${questions.length} perguntas!`;
+
+        const bestScore = localStorage.getItem('bestScore') || 0;
+        if (pontuacao > bestScore) {
+            localStorage.setItem('bestScore', pontuacao);
+            document.getElementById('best-score').textContent = `Novo melhor resultado: ${pontuacao} de ${questions.length}!`;
+        }
+    }
+
+    function toggleDarkMode() {
+        document.body.classList.toggle('dark-mode');
+        const isDarkMode = document.body.classList.contains('dark-mode');
+        const button = document.querySelector('.dark-mode-toggle');
+        button.textContent = isDarkMode ? '🌙' : '☀️';
+    }
+    
+    function mostrarSecao(id) {
+        esconderTudo();
+        const secao = document.getElementById(id);
+        secao.classList.add('active');
+        if (id === 'draw-area') {
+            const canvas = document.getElementById('drawing-canvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+    }
+
+    function esconderTudo() {
+        const secoes = document.querySelectorAll('.info-section');
+        secoes.forEach(secao => {
+            secao.classList.remove('active');
+        });
+    }
+    
+    // Código para a área de desenho
+    const canvas = document.getElementById('drawing-canvas');
+    const ctx = canvas.getContext('2d');
+    let isDrawing = false;
+    let lastX = 0;
+    let lastY = 0;
+    
+    function draw(e) {
+        if (!isDrawing) return;
+        ctx.strokeStyle = document.body.classList.contains('dark-mode') ? '#fff' : '#000';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(lastX, lastY);
+        ctx.lineTo(e.offsetX, e.offsetY);
+        ctx.stroke();
+        [lastX, lastY] = [e.offsetX, e.offsetY];
+    }
+
+    canvas.addEventListener('mousedown', (e) => {
+        isDrawing = true;
+        [lastX, lastY] = [e.offsetX, e.offsetY];
+    });
+    
+    canvas.addEventListener('mousemove', draw);
+    canvas.addEventListener('mouseup', () => isDrawing = false);
+    canvas.addEventListener('mouseout', () => isDrawing = false);
+
+    // Adiciona suporte a toque
+    canvas.addEventListener('touchstart', (e) => {
+        isDrawing = true;
+        const touch = e.touches[0];
+        const rect = canvas.getBoundingClientRect();
+        [lastX, lastY] = [touch.clientX - rect.left, touch.clientY - rect.top];
+        e.preventDefault(); // Impede o scroll
+    });
+
+    canvas.addEventListener('touchmove', (e) => {
+        if (!isDrawing) return;
+        const touch = e.touches[0];
+        const rect = canvas.getBoundingClientRect();
+        draw({ offsetX: touch.clientX - rect.left, offsetY: touch.clientY - rect.top });
+        e.preventDefault(); // Impede o scroll
+    });
+
+    canvas.addEventListener('touchend', () => isDrawing = false);
+
+
+    function limparCanvas() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    
+    document.addEventListener('DOMContentLoaded', () => {
+        mostrarSecao('historia');
+        renderQuiz();
+    });
+
+</script>
+
+</body>
+</html>
